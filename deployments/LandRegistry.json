@@ -1,5 +1,6 @@
 {
-  "address": "0x15DE92666680E0787C802908E6f0388e6afCd6fa",
+  "address": "0x8bd332E979C75Ff2500a8888653093d7e97B7e29",
+  "chainId": "1337",
   "abi": [
     {
       "inputs": [
@@ -16,6 +17,25 @@
       "anonymous": false,
       "inputs": [
         {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "oldThreshold",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "newThreshold",
+          "type": "uint256"
+        }
+      ],
+      "name": "ApprovalThresholdChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
           "indexed": true,
           "internalType": "uint256",
           "name": "correctionId",
@@ -23,9 +43,21 @@
         },
         {
           "indexed": true,
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
           "internalType": "address",
           "name": "official",
           "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "approvalCount",
+          "type": "uint256"
         }
       ],
       "name": "CorrectionApproved",
@@ -44,6 +76,36 @@
           "indexed": true,
           "internalType": "uint256",
           "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "executedBy",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "approvalCount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "oldCheckValue",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "newCheckValue",
+          "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "timestamp",
           "type": "uint256"
         }
       ],
@@ -68,11 +130,130 @@
         {
           "indexed": true,
           "internalType": "address",
-          "name": "owner",
+          "name": "official",
           "type": "address"
         }
       ],
+      "name": "CorrectionRejected",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "correctionId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "string",
+          "name": "reason",
+          "type": "string"
+        }
+      ],
       "name": "CorrectionRequested",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "oldThreshold",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "newThreshold",
+          "type": "uint256"
+        }
+      ],
+      "name": "CumulativeDriftThresholdChanged",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "approvalCount",
+          "type": "uint256"
+        }
+      ],
+      "name": "LandRegistrationApproved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "verifiedBy",
+          "type": "address"
+        }
+      ],
+      "name": "LandRegistrationExecuted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        }
+      ],
+      "name": "LandRegistrationRejected",
       "type": "event"
     },
     {
@@ -95,10 +276,86 @@
           "internalType": "string",
           "name": "surveyNumber",
           "type": "string"
+        },
+        {
+          "indexed": false,
+          "internalType": "int256",
+          "name": "latitude",
+          "type": "int256"
+        },
+        {
+          "indexed": false,
+          "internalType": "int256",
+          "name": "longitude",
+          "type": "int256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "overlapFlag",
+          "type": "bool"
         }
       ],
-      "name": "LandRegistered",
+      "name": "LandRegistrationRequested",
       "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        }
+      ],
+      "name": "OfficialAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        }
+      ],
+      "name": "OfficialRemoved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "int256",
+          "name": "oldThreshold",
+          "type": "int256"
+        },
+        {
+          "indexed": false,
+          "internalType": "int256",
+          "name": "newThreshold",
+          "type": "int256"
+        }
+      ],
+      "name": "OverlapThresholdChanged",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "OFFICIAL_COUNT",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
     },
     {
       "inputs": [
@@ -153,8 +410,82 @@
       "type": "function"
     },
     {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        }
+      ],
+      "name": "approveLandRegistration",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "baselineArea",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "int256",
+          "name": "latitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "longitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "ignoreLandId",
+          "type": "uint256"
+        }
+      ],
+      "name": "checkOverlap",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
       "inputs": [],
       "name": "correctionCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "cumulativeDriftThreshold",
       "outputs": [
         {
           "internalType": "uint256",
@@ -181,14 +512,29 @@
           "type": "uint256"
         },
         {
-          "internalType": "string",
+          "internalType": "uint256",
           "name": "",
-          "type": "string"
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
         },
         {
           "internalType": "string",
           "name": "",
           "type": "string"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
         },
         {
           "internalType": "string",
@@ -214,6 +560,120 @@
           "internalType": "bool",
           "name": "",
           "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "correctionId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getCorrectionAudit",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        },
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        },
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
         }
       ],
       "stateMutability": "view",
@@ -252,9 +712,14 @@
               "type": "string"
             },
             {
-              "internalType": "string",
-              "name": "location",
-              "type": "string"
+              "internalType": "int256",
+              "name": "latitude",
+              "type": "int256"
+            },
+            {
+              "internalType": "int256",
+              "name": "longitude",
+              "type": "int256"
             },
             {
               "internalType": "string",
@@ -272,14 +737,96 @@
               "type": "string"
             },
             {
+              "internalType": "bool",
+              "name": "overlapFlag",
+              "type": "bool"
+            },
+            {
               "internalType": "enum LandRegistry.Status",
               "name": "status",
               "type": "uint8"
+            },
+            {
+              "internalType": "bool",
+              "name": "rejected",
+              "type": "bool"
+            },
+            {
+              "internalType": "address",
+              "name": "verifiedBy",
+              "type": "address"
             }
           ],
           "internalType": "struct LandRegistry.LandRecord",
           "name": "",
           "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        }
+      ],
+      "name": "getRegistrationApprovalCount",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "correctionId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        }
+      ],
+      "name": "hasApprovedCorrection",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "official",
+          "type": "address"
+        }
+      ],
+      "name": "hasApprovedRegistration",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
         }
       ],
       "stateMutability": "view",
@@ -329,9 +876,14 @@
           "type": "string"
         },
         {
-          "internalType": "string",
-          "name": "location",
-          "type": "string"
+          "internalType": "int256",
+          "name": "latitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "longitude",
+          "type": "int256"
         },
         {
           "internalType": "string",
@@ -349,9 +901,24 @@
           "type": "string"
         },
         {
+          "internalType": "bool",
+          "name": "overlapFlag",
+          "type": "bool"
+        },
+        {
           "internalType": "enum LandRegistry.Status",
           "name": "status",
           "type": "uint8"
+        },
+        {
+          "internalType": "bool",
+          "name": "rejected",
+          "type": "bool"
+        },
+        {
+          "internalType": "address",
+          "name": "verifiedBy",
+          "type": "address"
         }
       ],
       "stateMutability": "view",
@@ -377,39 +944,40 @@
       "type": "function"
     },
     {
-      "inputs": [
+      "inputs": [],
+      "name": "overlapThreshold",
+      "outputs": [
         {
-          "internalType": "string",
-          "name": "surveyNumber",
-          "type": "string"
-        },
-        {
-          "internalType": "string",
-          "name": "area",
-          "type": "string"
-        },
-        {
-          "internalType": "string",
-          "name": "location",
-          "type": "string"
-        },
-        {
-          "internalType": "string",
-          "name": "documentHash",
-          "type": "string"
-        },
-        {
-          "internalType": "string",
-          "name": "chameleonHash",
-          "type": "string"
-        },
-        {
-          "internalType": "string",
-          "name": "checkValue",
-          "type": "string"
+          "internalType": "int256",
+          "name": "",
+          "type": "int256"
         }
       ],
-      "name": "registerLand",
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "correctionId",
+          "type": "uint256"
+        }
+      ],
+      "name": "rejectCorrection",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "landId",
+          "type": "uint256"
+        }
+      ],
+      "name": "rejectLandRegistration",
       "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
@@ -436,13 +1004,106 @@
         },
         {
           "internalType": "string",
-          "name": "area",
+          "name": "newArea",
+          "type": "string"
+        },
+        {
+          "internalType": "int256",
+          "name": "newLatitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "newLongitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "string",
+          "name": "newDocumentHash",
           "type": "string"
         },
         {
           "internalType": "string",
-          "name": "location",
+          "name": "reason",
           "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "newCheckValue",
+          "type": "string"
+        }
+      ],
+      "name": "requestCorrection",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "newThreshold",
+          "type": "uint256"
+        }
+      ],
+      "name": "setApprovalThreshold",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "newThreshold",
+          "type": "uint256"
+        }
+      ],
+      "name": "setCumulativeDriftThreshold",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "int256",
+          "name": "newThreshold",
+          "type": "int256"
+        }
+      ],
+      "name": "setOverlapThreshold",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "string",
+          "name": "surveyNumber",
+          "type": "string"
+        },
+        {
+          "internalType": "string",
+          "name": "area",
+          "type": "string"
+        },
+        {
+          "internalType": "int256",
+          "name": "latitude",
+          "type": "int256"
+        },
+        {
+          "internalType": "int256",
+          "name": "longitude",
+          "type": "int256"
         },
         {
           "internalType": "string",
@@ -460,23 +1121,24 @@
           "type": "string"
         }
       ],
-      "name": "requestCorrection",
-      "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
-    },
-    {
-      "inputs": [
+      "name": "submitLandRegistration",
+      "outputs": [
         {
           "internalType": "uint256",
-          "name": "threshold",
+          "name": "",
           "type": "uint256"
         }
       ],
-      "name": "setApprovalThreshold",
-      "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
     }
-  ]
+  ],
+  "officials": [
+    "0xF75c55c649B57701931e22F578C378e87D34C13E",
+    "0x8e4167C6c8E28A538AaA13051c344c109B81Cc08",
+    "0x75d822f9D2230ef0985692eaE404BbD8670B5454",
+    "0xC0A589E0afdB93Ad0D57c4B4cb8D8fa2E2467069",
+    "0xF7504D7A08DbA9654690E69498be36954089CAAa"
+  ],
+  "approvalThreshold": "3"
 }

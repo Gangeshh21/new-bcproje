@@ -1,6 +1,6 @@
 import Wallet from "./Wallet";
 
-export default function Navbar() {
+export default function Navbar({ wallet }) {
     return (
         <nav
             style={{
@@ -14,7 +14,7 @@ export default function Navbar() {
         >
             <h2>Land Registry DApp</h2>
 
-            <Wallet />
+            <Wallet {...wallet} />
         </nav>
     );
 }

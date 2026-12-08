@@ -1,284 +1,115 @@
 import { useEffect, useState } from "react";
-import { getContract } from "../contract/contract";
+import { getErrorMessage, getWeb3Contract } from "../utils/web3";
 
-
-export default function PendingCorrections() {
-
+export default function PendingCorrections({ revision, onConfirmed, isOfficial }) {
     const [corrections, setCorrections] = useState([]);
-    const [isOfficial, setIsOfficial] = useState(false);
+    const [threshold, setThreshold] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [pendingId, setPendingId] = useState(null);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
+    const [loadError, setLoadError] = useState("");
 
+    useEffect(() => {
+        let current = true;
 
-    async function checkOfficial(){
-
-        try{
-
-            const { contract, signer } = await getContract();
-
-            const address = await signer.getAddress();
-
-            const status = await contract.officials(address);
-
-            console.log(
-                "Official:",
-                address,
-                status
-            );
-
-            setIsOfficial(status);
-
-        }
-        catch(err){
-
-            console.log(err);
-
-        }
-
-    }
-
-
-
-    async function loadCorrections() {
-
-        try {
-
-            const { contract } = await getContract();
-
-            const count = Number(
-                await contract.correctionCount()
-            );
-
-            let list = [];
-
-
-            for(let i = 1; i <= count; i++) {
-
-
-                const data = await contract.getCorrection(i);
-
-
-                const correction = {
-
-                    id: i,
-
-                    landId: Number(data[0]),
-
-                    area: data[1],
-
-                    location: data[2],
-
-                    documentHash: data[3],
-
-                    approvals: Number(data[6]),
-
-                    executed: data[7]
-
-                };
-
-
-                // only pending corrections
-
-                if(!correction.executed){
-
-                    list.push(correction);
-
+        async function loadCorrections() {
+            setLoading(true);
+            setLoadError("");
+            try {
+                const { contract, address } = await getWeb3Contract();
+                const [count, required] = await Promise.all([
+                    contract.correctionCount(), contract.approvalThreshold(),
+                ]);
+                const records = [];
+                for (let id = 1n; id <= count; id++) {
+                    const audit = await contract.getCorrectionAudit(id);
+                    const [correctionId, landId, owner, oldArea, oldLatitude, oldLongitude,
+                        oldDocument, chameleonHash, oldCheck, area, latitude, longitude,
+                        document, checkValue, reason, approvals, executed, rejected, executedAt] = audit;
+                    const voted = isOfficial && !executed && !rejected &&
+                        await contract.hasApprovedCorrection(id, address);
+                    records.push({
+                        id: String(correctionId), landId: String(landId), owner, oldArea,
+                        oldLatitude, oldLongitude, oldDocument, chameleonHash, oldCheck, area,
+                        latitude, longitude, document, checkValue, reason, approvals: String(approvals),
+                        executed, rejected, executedAt, voted,
+                    });
                 }
-
+                if (current) {
+                    setCorrections(records.reverse());
+                    setThreshold(String(required));
+                }
+            } catch (error) {
+                if (current) setLoadError(getErrorMessage(error));
+            } finally {
+                if (current) setLoading(false);
             }
-
-
-            setCorrections(list);
-
-
-        }
-        catch(err){
-
-            console.log(err);
-
         }
 
-    }
+        loadCorrections();
+        return () => { current = false; };
+    }, [revision, isOfficial]);
 
-
-
-    useEffect(()=>{
-
-    loadCorrections();
-
-    checkOfficial();
-
-
-    if(window.ethereum){
-
-        window.ethereum.on(
-            "accountsChanged",
-            async(accounts)=>{
-
-                console.log(
-                    "Account Changed:",
-                    accounts[0]
-                );
-
-
-                setIsOfficial(false);
-
-
-                await checkOfficial();
-
-                await loadCorrections();
-
-            }
-        );
-
-    }
-
-
-    return()=>{
-
-        if(window.ethereum){
-
-            window.ethereum.removeAllListeners(
-                "accountsChanged"
-            );
-
-        }
-
-    };
-
-
-},[]);
-
-
-
-
-    async function approve(id){
-
-        try{
-
-            const {contract} = await getContract();
-
-
-            const tx = await contract.approveCorrection(
-                id
-            );
-
-
+    async function approve(id) {
+        setPendingId(id);
+        setError("");
+        setMessage("Confirm the correction approval in MetaMask…");
+        try {
+            const { contract } = await getWeb3Contract();
+            const tx = await contract.approveCorrection(id);
+            setMessage(`Correction approval pending · ${tx.hash}`);
             await tx.wait();
-
-
-            alert(
-                "Correction Approved"
-            );
-
-
-            loadCorrections();
-
-
+            setMessage(`Approval confirmed for correction #${id}.`);
+            onConfirmed();
+        } catch (error) {
+            setMessage("");
+            setError(getErrorMessage(error));
+        } finally {
+            setPendingId(null);
         }
-        catch(err){
-
-            console.error(err);
-
-            alert(err.message);
-
-        }
-
     }
 
+    function coordinates(latitude, longitude) {
+        return `${Number(latitude) / 1e6}, ${Number(longitude) / 1e6}`;
+    }
 
-
-
-    return(
-
-        <div style={{margin:"40px"}}>
-
-
-            <h2>Pending Corrections</h2>
-
-
-
-            {
-                corrections.length === 0 ?
-
-
-                <p>
-                    No Pending Corrections
-                </p>
-
-
-                :
-
-
-                corrections.map((c)=>(
-
-
-                    <div
-                    key={c.id}
-                    style={{
-                        border:"1px solid gray",
-                        padding:"15px",
-                        margin:"15px 0",
-                        borderRadius:"10px"
-                    }}
-                    >
-
-
-                    <p>
-                    <b>Correction ID:</b> {c.id}
-                    </p>
-
-
-                    <p>
-                    <b>Land ID:</b> {c.landId}
-                    </p>
-
-
-                    <p>
-                    <b>New Area:</b> {c.area}
-                    </p>
-
-
-                    <p>
-                    <b>New Location:</b> {c.location}
-                    </p>
-
-
-                    <p>
-                    <b>New Document:</b> {c.documentHash}
-                    </p>
-
-
-
-                    <p>
-                    <b>Approvals:</b> {c.approvals}/3
-                    </p>
-
-
-
-                    {
-                        isOfficial && (
-
-                            <button
-                            onClick={() => approve(c.id)}
-                            >
-                                Approve
-                            </button>
-
-                        )
-                    }
-
-
-
-                    </div>
-
-
-                ))
-
-            }
-
-
-
+    return (
+        <div style={{ maxWidth: "900px", margin: "40px auto", padding: "30px" }}>
+            <h2>Correction Approvals and Audit</h2>
+            {message && <p role="status" style={{ overflowWrap: "anywhere" }}>{message}</p>}
+            {error && <p role="alert">{error}</p>}
+            {loadError && <p role="alert">{loadError}</p>}
+            {loading && <p role="status">Loading corrections…</p>}
+            {!loading && !loadError && corrections.length === 0 && <p>No correction requests.</p>}
+            {corrections.map(c => (
+                <div key={c.id} style={{
+                    border: "1px solid gray", padding: "20px", margin: "15px 0", borderRadius: "10px",
+                    overflowWrap: "anywhere",
+                }}>
+                    <h3>Correction #{c.id} · Land #{c.landId}</h3>
+                    <p><b>Owner:</b> {c.owner}</p>
+                    <p><b>Area:</b> {c.oldArea} → {c.area}</p>
+                    <p><b>Reason:</b> {c.reason}</p>
+                    <p><b>Approvals:</b> {c.approvals}/{threshold}</p>
+                    <p><b>Status:</b> {c.executed ? "Executed" : c.rejected ? "Rejected" : "Pending Approval"}</p>
+                    {c.executed && <p><b>Executed:</b> {new Date(Number(c.executedAt) * 1000).toLocaleString()}</p>}
+                    <details>
+                        <summary>Audit details</summary>
+                        <p><b>Coordinates:</b> {coordinates(c.oldLatitude, c.oldLongitude)} → {coordinates(c.latitude, c.longitude)}</p>
+                        <p><b>Previous Document SHA-256:</b> {c.oldDocument}</p>
+                        <p><b>New Document SHA-256:</b> {c.document}</p>
+                        <p><b>Chameleon Hash:</b> {c.chameleonHash}</p>
+                        <p><b>Check Value:</b> {c.oldCheck} → {c.checkValue}</p>
+                    </details>
+                    {isOfficial && !c.executed && !c.rejected && (
+                        <button type="button" onClick={() => approve(c.id)}
+                            disabled={c.voted || pendingId !== null || loading}>
+                            {c.voted ? "Already Approved" : pendingId === c.id ? "Approval Pending…" : "Approve Correction"}
+                        </button>
+                    )}
+                </div>
+            ))}
         </div>
-
     );
-
 }

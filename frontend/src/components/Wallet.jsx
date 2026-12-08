@@ -1,44 +1,38 @@
 import { useState } from "react";
+import { connectWallet, getErrorMessage, switchToGanache } from "../utils/web3";
 
-export default function Wallet() {
+export default function Wallet({ account, chainId, isOfficial, ready, error, refresh }) {
+    const [busy, setBusy] = useState(false);
+    const [actionError, setActionError] = useState("");
+    const onGanache = chainId === "0x539";
 
-    const [account, setAccount] = useState("");
-
-    async function connectWallet() {
-
-        if (!window.ethereum) {
-            alert("Install MetaMask");
-            return;
+    async function connect() {
+        setBusy(true);
+        setActionError("");
+        try {
+            await (account ? switchToGanache() : connectWallet());
+            await refresh();
+        } catch (error) {
+            setActionError(getErrorMessage(error));
+        } finally {
+            setBusy(false);
         }
-
-        const accounts = await window.ethereum.request({
-            method: "eth_requestAccounts",
-        });
-
-        setAccount(accounts[0]);
     }
 
     return (
         <div>
-
-            {account ? (
-
-                <span>
-
-                    {account.substring(0, 6)}
-                    ...
-                    {account.substring(account.length - 4)}
-
+            {account && (
+                <span title={account}>
+                    {account.slice(0, 6)}…{account.slice(-4)}
+                    {onGanache && !error && (isOfficial ? " · Official" : " · Ganache")}
                 </span>
-
-            ) : (
-
-                <button onClick={connectWallet}>
-                    Connect Wallet
-                </button>
-
             )}
-
+            {(!account || !onGanache) && (
+                <button type="button" disabled={busy} onClick={connect}>
+                    {busy ? "Waiting for MetaMask…" : account ? "Switch to Ganache" : "Connect MetaMask"}
+                </button>
+            )}
+            {!ready && (actionError || error) && <div role="alert">{actionError || error}</div>}
         </div>
     );
 }
